@@ -2,5 +2,21 @@
   {
     "post_dir": "posts/day_03",
     "publish_at": "2026-12-24T19:30:00+03:00"
+  },
+  {
+    "post_dir": "posts/day_04",
+    "publish_at": "2026-12-25T09:30:00+03:00"
+  },
+  {
+    "post_dir": "posts/day_05",
+    "publish_at": "2026-12-25T12:00:00+03:00"
+  },
+  {
+    "post_dir": "posts/day_06",
+    "publish_at": "2026-12-25T14:30:00+03:00"
+  },
+  {
+    "post_dir": "posts/day_07",
+    "publish_at": "2026-12-25T17:00:00+03:00"
   }
 ]
