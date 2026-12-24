@@ -6,9 +6,12 @@ import pathlib
 import sys
 import time
 import requests
-import truststore
 
-truststore.inject_into_ssl()
+try:
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
 
 API_VERSION = "v21.0"
 BASE_URL = f"https://graph.facebook.com/{API_VERSION}"
@@ -95,6 +98,20 @@ def publish_carousel(ig_user_id: str, token: str, image_urls: list[str], caption
     return pub.json()["id"]
 
 
+def notify_telegram(bot_token: str, chat_id: str, message: str) -> None:
+    if not bot_token or not chat_id:
+        return
+    r = requests.post(
+        f"https://api.telegram.org/bot{bot_token}/sendMessage",
+        json={"chat_id": chat_id, "text": message, "disable_web_page_preview": True},
+        timeout=15,
+    )
+    if r.ok:
+        print("Telegram bildirimi gonderildi.")
+    else:
+        print(f"UYARI: Telegram bildirimi gonderilemedi: {r.status_code} {r.text}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Publish an Instagram Carousel from a post folder.")
     parser.add_argument("--post-dir", required=True, help="Path to post directory (e.g. posts/day_01)")
@@ -135,6 +152,15 @@ def main() -> None:
     urls = [f"{base}/{slide.name}" for slide in slides]
     media_id = publish_carousel(ig_user_id, token, urls, caption)
     print(f"BASARILI! Yayinlanan gonderi ID: {media_id}")
+
+    tg_token = os.environ.get("TELEGRAM_BOT_TOKEN") or env.get("TELEGRAM_BOT_TOKEN", "")
+    tg_chat_id = os.environ.get("TELEGRAM_CHAT_ID") or env.get("TELEGRAM_CHAT_ID", "")
+    first_line = caption.splitlines()[0] if caption else post_dir.name
+    notify_telegram(
+        tg_token,
+        tg_chat_id,
+        f"✅ @nepisirio yeni gönderi yayınlandı!\n\n📌 {first_line}\n🆔 Medya ID: {media_id}\n🔗 https://www.instagram.com/nepisirio/",
+    )
 
 
 if __name__ == "__main__":
